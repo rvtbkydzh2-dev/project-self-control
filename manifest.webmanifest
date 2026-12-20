@@ -1,0 +1,9 @@
+{
+  "name": "Project Self-Control",
+  "short_name": "Self-Control",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1511",
+  "theme_color": "#101813",
+  "description": "A private daily progress and habit tracker."
+}

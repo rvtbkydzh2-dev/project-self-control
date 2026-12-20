@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101813">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Project Self-Control</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1511;--panel:#17231c;--panel2:#202e25;--text:#f3f7f3;--muted:#a7b6aa;--green:#55d38a;--red:#ef7777;--line:#314238}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#14251a,#0d1511 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:620px;margin:auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.kicker{color:var(--green);font-size:11px;font-weight:800;letter-spacing:1.8px}
+h1{font-size:27px;letter-spacing:-.8px;margin:5px 0}.sub{color:var(--muted);font-size:13px}
+.panel{background:rgba(23,35,28,.94);border:1px solid var(--line);border-radius:20px;padding:18px;margin:13px 0;box-shadow:0 12px 35px #0003}
+.hero{text-align:center;padding:25px 18px}.count{font-size:64px;line-height:1;font-weight:850;color:var(--green);letter-spacing:-3px}.hero-label{font-size:12px;letter-spacing:1.5px;font-weight:800;margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);padding:14px;border-radius:14px}.stat strong{display:block;font-size:25px}.stat span{color:var(--muted);font-size:12px}
+.section-title{font-weight:750;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.progress{height:9px;background:#304036;border-radius:20px;overflow:hidden;margin:12px 0 7px}.bar{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.monthnav button{width:36px;height:34px;padding:0}
+button{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer}
+button:active{transform:scale(.98)}button.primary{background:var(--green);color:#092013;border:0}button.danger{border-color:#7b3c3c;color:#ffaaaa}button.ghost{background:transparent}
+.week,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week div{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
+.day{min-height:46px;padding:5px 0;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;background:#202e25;border:1px solid transparent}
+.day.win{background:#183c29;border-color:#347d51;color:#9cf0ba}.day.slip{background:#422323;border-color:#8c4949;color:#ffaaaa}.day.today{outline:2px solid #d7e8dc;outline-offset:1px}.day:disabled{opacity:.35;cursor:default}
+.mark{font-size:10px;font-weight:900}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{min-height:48px}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}input{width:100%;background:#0e1912;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);font:inherit}
+.milestones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mile{padding:10px 4px;text-align:center;background:var(--panel2);border-radius:12px;color:var(--muted);font-size:11px}.mile b{display:block;color:var(--text);font-size:15px;margin-bottom:3px}.mile.done{outline:1px solid #3c9d65;color:#a5efbd}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.toast{min-height:18px;color:var(--green);font-size:12px;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin:20px 8px}
+@media(max-width:380px){main{padding:18px 11px}.panel{padding:14px}.day{min-height:41px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="kicker">YOUR DAILY RESET</div><h1>PROJECT SELF-CONTROL</h1><div class="sub">One day at a time. Progress over perfection.</div></div><div style="font-size:28px">🌱</div></header>
+<section class="panel hero"><div class="count" id="streak">0</div><div class="hero-label">DAYS WITHOUT RELAPSING</div><div class="sub" id="since" style="margin-top:8px">Your current streak</div></section>
+<div class="stats">
+ <div class="stat"><strong id="wins">0</strong><span>Successful days logged</span></div>
+ <div class="stat"><strong id="slips">0</strong><span>Slips logged</span></div>
+</div>
+<section class="panel">
+ <div class="section-title"><span>Next milestone</span><span id="milestoneText">7 days</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="sub" id="remaining">7 days to go</div>
+</section>
+<section class="panel">
+ <div class="monthnav"><button class="ghost" id="prev" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button class="ghost" id="next" aria-label="Next month">›</button></div>
+ <div class="week"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+ <div class="calendar" id="calendar"></div>
+ <div class="legend"><span>🟩 Successful</span><span>🟥 Slip</span><span>⬛ Not logged</span></div>
+ <p class="note">Tap a date to mark it successful, log a slip, or clear an entry. You can only log dates up to today.</p>
+</section>
+<section class="panel">
+ <div class="section-title">Quick check-in <span id="todayLabel" class="sub"></span></div>
+ <div class="actions"><button class="primary" id="winToday">✓ I stayed on track</button><button class="danger" id="slipToday">Log a slip</button></div>
+ <div class="toast" id="toast" aria-live="polite"></div>
+</section>
+<section class="panel">
+ <div class="section-title">Milestone rewards</div><div class="milestones" id="milestones"></div>
+</section>
+<section class="panel">
+ <div class="section-title">Your settings</div>
+ <label for="start">Start date</label><input type="date" id="start">
+ <p class="note">Choose the first day of your commitment. A slip resets the current streak, but it never erases the effort or successful days you've already logged.</p>
+ <button class="ghost" id="export">Export my progress</button>
+ <button class="ghost" id="reset" style="float:right">Reset all data</button>
+</section>
+<footer>Your progress belongs to you. A setback is information, not a verdict. If this goal starts causing distress, consider talking with a qualified professional.</footer>
+</main>
+<script>
+const KEY='project-self-control-v1';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const parse=s=>new Date(s+'T12:00:00');
+const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{start:today(),entries:{}};
+let shown=new Date();shown.setDate(1);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const milestones=[7,14,30,60,90,180,365];
+function streakNow(){const t=today(),lastSlip=Object.keys(data.entries).filter(k=>data.entries[k]==='slip'&&k>=data.start&&k<=t).sort().at(-1);let s=parse(lastSlip||data.start);let end=parse(t);return Math.max(0,Math.floor((end-s)/86400000)+(lastSlip?0:1))}
+function render(){
+ const t=today(),streak=streakNow(),next=milestones.find(n=>n>streak)||365;
+ document.getElementById('streak').textContent=streak;
+ document.getElementById('wins').textContent=Object.values(data.entries).filter(v=>v==='win').length;
+ document.getElementById('slips').textContent=Object.values(data.entries).filter(v=>v==='slip').length;
+ document.getElementById('milestoneText').textContent=next+' days';
+ document.getElementById('bar').style.width=Math.min(100,streak/next*100)+'%';
+ document.getElementById('remaining').textContent=Math.max(0,next-streak)+' days to go';
+ document.getElementById('since').textContent='Started '+parse(data.start).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+ document.getElementById('start').value=data.start;
+ document.getElementById('todayLabel').textContent=parse(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ document.getElementById('monthLabel').textContent=shown.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const cal=document.getElementById('calendar');cal.innerHTML='';
+ const y=shown.getFullYear(),m=shown.getMonth(),first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate();
+ for(let i=0;i<first;i++){let blank=document.createElement('div');cal.append(blank)}
+ for(let day=1;day<=count;day++){
+  const key=fmt(new Date(y,m,day)),status=data.entries[key],b=document.createElement('button');
+  b.className='day'+(status==='win'?' win':status==='slip'?' slip':'')+(key===t?' today':'');
+  b.innerHTML=`<span>${day}</span><span class="mark">${status==='win'?'✓':status==='slip'?'×':''}</span>`;
+  b.disabled=key>t;
+  b.addEventListener('click',()=>editDay(key));cal.append(b);
+ }
+ const ms=document.getElementById('milestones');ms.innerHTML='';
+ milestones.forEach(n=>{let el=document.createElement('div');el.className='mile'+(streak>=n?' done':'');el.innerHTML=`<b>${streak>=n?'🏆':'🔒'}</b>${n} days`;ms.append(el)});
+}
+function editDay(key){
+ const current=data.entries[key]||'';
+ const choice=prompt(`Update ${key}\nType W for successful, S for slip, or C to clear.`,current==='win'?'W':current==='slip'?'S':'');
+ if(choice===null)return;
+ const v=choice.trim().toLowerCase();
+ if(v==='w')data.entries[key]='win';else if(v==='s')data.entries[key]='slip';else if(v==='c'||v==='')delete data.entries[key];else {alert('Enter W, S, or C.');return}
+ save();render();
+}
+function logToday(status){data.entries[today()]=status;save();render();document.getElementById('toast').textContent=status==='win'?'Today logged as a win. Keep going.':'Slip logged. Be kind to yourself and start again.'}
+document.getElementById('winToday').onclick=()=>logToday('win');
+document.getElementById('slipToday').onclick=()=>{if(confirm('Log today as a slip? This resets your current streak, not your past progress.'))logToday('slip')};
+document.getElementById('prev').onclick=()=>{shown.setMonth(shown.getMonth()-1);render()};
+document.getElementById('next').onclick=()=>{let n=new Date(shown);n.setMonth(n.getMonth()+1);let now=new Date();if(n.getFullYear()<now.getFullYear()||(n.getFullYear()===now.getFullYear()&&n.getMonth()<=now.getMonth())){shown=n;render()}};
+document.getElementById('start').onchange=e=>{if(e.target.value&&e.target.value<=today()){data.start=e.target.value;save();render()}else{alert('Choose today or an earlier date.');render()}};
+document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='project-self-control-progress.json';a.click();URL.revokeObjectURL(url)};
+document.getElementById('reset').onclick=()=>{if(confirm('This permanently clears all tracker data on this device. Continue?')){data={start:today(),entries:{}};save();render()}};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
